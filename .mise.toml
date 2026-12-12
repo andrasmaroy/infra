@@ -1,0 +1,12 @@
+[tools]
+flux2 = "2.0"
+helm = "3"
+helm-diff = "3"
+kubectl = "1.22.6"
+sops = "3"
+
+[env]
+ANSIBLE_INVENTORY = "hosts"
+ANSIBLE_VAULT_PASSWORD_FILE = "${HOME}/.bin/Darwin/ansible-vault-pass"
+HELM_DIFF_NORMALIZE_MANIFESTS = true
+KUBECONFIG = "${HOME}/.kube/kubi.yaml"
