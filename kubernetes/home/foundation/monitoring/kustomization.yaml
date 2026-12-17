@@ -7,10 +7,6 @@ resources:
   - release-prometheus-stack.yaml
   - release-smartctl-exporter.yaml
   - release-blackbox-exporter.yaml
-  - release-postgres-exporter.yaml
-  - zfs-exporter.yaml
-  - cert-manager.yaml
-  - traefik.yaml
   - image-updates.yaml
   - alerts.yaml
 
@@ -27,10 +23,6 @@ secretGenerator:
     namespace: monitoring
     envs:
       - grafana-admin.sops.env
-  - name: postgres-secrets
-    namespace: monitoring
-    envs:
-      - postgres-secrets.sops.env
   - name: blackbox-secrets
     namespace: monitoring
     envs:

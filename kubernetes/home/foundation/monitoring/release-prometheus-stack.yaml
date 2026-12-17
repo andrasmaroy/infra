@@ -268,10 +268,6 @@ spec:
             gnetId: 15202
             revision: 1
             datasource: Prometheus
-          postgres:
-            gnetId: 9628
-            revision: 7
-            datasource: Prometheus
           traefik:
             gnetId: 17347
             revision: 7
