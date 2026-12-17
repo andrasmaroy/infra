@@ -5,6 +5,9 @@ metadata:
   name: prometheus-smartctl-exporter
   namespace: monitoring
 spec:
+  dependsOn:
+    - name: prom
+      namespace: monitoring
   interval: 1m0s
   timeout: 15m0s
   chart:
