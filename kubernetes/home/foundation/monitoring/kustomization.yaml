@@ -8,9 +8,6 @@ resources:
   - release-smartctl-exporter.yaml
   - release-blackbox-exporter.yaml
   - release-postgres-exporter.yaml
-  - zfs-exporter.yaml
-  - cert-manager.yaml
-  - traefik.yaml
   - image-updates.yaml
   - alerts.yaml
 
