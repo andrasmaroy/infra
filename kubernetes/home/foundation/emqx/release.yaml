@@ -5,6 +5,9 @@ metadata:
   name: emqx-operator
   namespace: emqx-operator-system
 spec:
+  dependsOn:
+    - name: cert-manager
+      namespace: cert-manager
   interval: 1m0s
   timeout: 15m0s
   chart:
