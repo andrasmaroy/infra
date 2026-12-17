@@ -10,7 +10,7 @@ spec:
     kind: GitRepository
     name: flux-system
   path: ./kubernetes/home/foundation
-  prune: false
+  prune: true
   wait: true
   timeout: 15m0s
   decryption:
