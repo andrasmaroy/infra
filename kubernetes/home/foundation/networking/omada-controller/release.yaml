@@ -25,8 +25,8 @@ spec:
               TZ: ${TZ}
             image:
               pullPolicy: IfNotPresent
-              repository: docker.io/mbentley/omada-controller   # {"$imagepolicy": "flux-system:omada:tag"}
-              tag: "5.13"
+              repository: docker.io/mbentley/omada-controller
+              tag: "5.13"  # {"$imagepolicy": "flux-system:omada:tag"}
             securityContext:
               allowPrivilegeEscalation: false
             ports:
