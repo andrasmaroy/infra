@@ -21,7 +21,6 @@ spec:
         namespace: media
       version: 0.3.0
   values:
-    env: {}  # Necessary for the generic TZ patch to not fail
     podSecurityContext:
       fsGroup: 997
       fsGroupChangePolicy: "OnRootMismatch"

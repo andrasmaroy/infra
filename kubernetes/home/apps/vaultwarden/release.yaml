@@ -17,7 +17,6 @@ spec:
         namespace: vaultwarden
       version: 1.4.0
   values:
-    env: {}  # Necessary for the generic TZ patch to not fail
     image:
       tag: 1.37.4
     database:

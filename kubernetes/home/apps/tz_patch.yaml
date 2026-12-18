@@ -1,4 +1,0 @@
----
-- op: add
-  path: /spec/values/env/TZ
-  value: ${TZ}
