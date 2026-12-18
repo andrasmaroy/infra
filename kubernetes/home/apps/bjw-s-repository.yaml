@@ -28,4 +28,4 @@ spec:
     name: app-template
   policy:
     semver:
-      range: '*'
+      range: '<4.0.0'

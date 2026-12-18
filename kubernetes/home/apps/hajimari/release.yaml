@@ -17,7 +17,8 @@ spec:
         namespace: hajimari
       version: 2.0.2
   values:
-    env: {}  # Necessary for the generic TZ patch to not fail
+    env:
+      TZ: ${TZ}
     image:
       tag: v0.3.1  # {"$imagepolicy": "flux-system:hajimari:tag"}
     hajimari:

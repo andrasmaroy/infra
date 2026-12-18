@@ -15,9 +15,8 @@ spec:
         kind: HelmRepository
         name: bjw-s
         namespace: flux-system
-      version: 2.0.3  # {"$imagepolicy": "flux-system:app-template:tag"}
+      version: 3.7.3  # {"$imagepolicy": "flux-system:app-template:tag"}
   values:
-    env: {}  # Necessary for the generic TZ patch to not fail
     controllers:
       main:
         pod:
@@ -33,6 +32,16 @@ spec:
               tag: "v4.0.3"  # {"$imagepolicy": "flux-system:grocy-frontend:tag"}
               pullPolicy: IfNotPresent
             nameOverride: frontend
+            probes:
+              liveness:
+                enabled: true
+              readiness:
+                enabled: true
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 30
+                  periodSeconds: 5
             ports:
               - containerPort: 8080
                 name: http
@@ -66,13 +75,11 @@ spec:
               - path: /
                 pathType: Prefix
                 service:
-                  name: main
+                  identifier: main
         labels:
           probe: enabled
 
     persistence:
-      config:
-        enabled: false
       tmp:
         enabled: true
         medium: Memory
@@ -80,6 +87,8 @@ spec:
 
     service:
       main:
+        controller: main
+        primary: true
         ports:
           http:
             port: 8080
