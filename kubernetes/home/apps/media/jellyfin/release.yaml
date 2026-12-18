@@ -14,7 +14,7 @@ spec:
         kind: HelmRepository
         name: bjw-s
         namespace: flux-system
-      version: 2.0.3  # {"$imagepolicy": "flux-system:app-template:tag"}
+      version: 3.7.3  # {"$imagepolicy": "flux-system:app-template:tag"}
   values:
     env: {}  # Necessary for the generic TZ patch to not fail
     controllers:
@@ -45,6 +45,7 @@ spec:
                 protocol: TCP
             probes:
               liveness:
+                enabled: true
                 custom: true
                 spec:
                   exec:
@@ -52,12 +53,19 @@ spec:
                       - /bin/bash
                       - '-c'
                       - 'curl -Lk -fsS http://127.0.0.1:8096/health || exit 1'
+                  failureThreshold: 3
                   initialDelaySeconds: 10
                   periodSeconds: 30
                   timeoutSeconds: 30
               readiness:
+                enabled: true
                 type: HTTP
                 path: /
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 30
+                  periodSeconds: 5
             resources:
               limits:
                 gpu.intel.com/i915: 1
@@ -76,6 +84,7 @@ spec:
 
     ingress:
       main:
+        nameOverride: jellyfin
         annotations:
           hajimari.io/icon: simple-icons:jellyfin
           traefik.ingress.kubernetes.io/router.entrypoints: websecure
@@ -88,7 +97,7 @@ spec:
               - path: /
                 pathType: Prefix
                 service:
-                  name: main
+                  identifier: main
         labels:
           probe: enabled
       public:
@@ -103,13 +112,14 @@ spec:
               - path: /
                 pathType: Prefix
                 service:
-                  name: main
+                  identifier: main
         labels:
           probe: enabled
 
     persistence:
       config:
         enabled: true
+        accessMode: ReadWriteOnce
         retain: true
         size: 20Gi
         storageClass: longhorn
@@ -132,15 +142,15 @@ spec:
         type: secret
       cache:
         enabled: true
-        mountPath: /cache
         type: emptyDir
       tmp:
         enabled: true
-        mountPath: /tmp
         type: emptyDir
 
     service:
       main:
+        controller: main
+        primary: true
         ports:
           http:
             port: 8096
@@ -155,6 +165,3 @@ spec:
           https:
             port: 8920
         type: LoadBalancer
-
-    serviceAccount:
-      create: true

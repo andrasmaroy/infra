@@ -14,7 +14,7 @@ spec:
         kind: HelmRepository
         name: bjw-s
         namespace: flux-system
-      version: 2.0.3  # {"$imagepolicy": "flux-system:app-template:tag"}
+      version: 3.7.3  # {"$imagepolicy": "flux-system:app-template:tag"}
   values:
     env: {}  # Necessary for the generic TZ patch to not fail
     controllers:
@@ -32,6 +32,16 @@ spec:
               tag: "2026.12.2"  # {"$imagepolicy": "flux-system:home-assistant:tag"}
               pullPolicy: IfNotPresent
             nameOverride: hass
+            probes:
+              liveness:
+                enabled: true
+              readiness:
+                enabled: true
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 30
+                  periodSeconds: 5
             ports:
               - containerPort: 5683
                 name: coiot
@@ -83,13 +93,14 @@ spec:
               - path: /
                 pathType: Prefix
                 service:
-                  name: main
+                  identifier: main
         labels:
           probe: enabled
 
     persistence:
       config:
         enabled: true
+        accessMode: ReadWriteOnce
         retain: true
         size: 2Gi
         storageClass: longhorn
@@ -111,6 +122,8 @@ spec:
 
     service:
       main:
+        controller: main
+        primary: true
         ports:
           http:
             port: 8123

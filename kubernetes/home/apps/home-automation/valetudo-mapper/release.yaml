@@ -15,7 +15,7 @@ spec:
         kind: HelmRepository
         name: bjw-s
         namespace: flux-system
-      version: 2.0.3  # {"$imagepolicy": "flux-system:app-template:tag"}
+      version: 3.7.3  # {"$imagepolicy": "flux-system:app-template:tag"}
   values:
     env: {}  # Necessary for the generic TZ patch to not fail
     controllers:
@@ -29,6 +29,16 @@ spec:
               tag: latest
               pullPolicy: IfNotPresent
             nameOverride: valetudo-mapper
+            probes:
+              liveness:
+                enabled: true
+              readiness:
+                enabled: true
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 30
+                  periodSeconds: 5
             ports:
               - containerPort: 3000
                 name: http
@@ -64,6 +74,8 @@ spec:
 
     service:
       main:
+        controller: main
+        primary: true
         ports:
           http:
             port: 3000

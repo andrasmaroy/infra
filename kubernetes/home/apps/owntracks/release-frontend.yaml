@@ -14,7 +14,7 @@ spec:
         kind: HelmRepository
         name: bjw-s
         namespace: flux-system
-      version: 2.0.3  # {"$imagepolicy": "flux-system:app-template:tag"}
+      version: 3.7.3  # {"$imagepolicy": "flux-system:app-template:tag"}
   values:
     env: {}  # Necessary for the generic TZ patch to not fail
     controllers:
@@ -30,6 +30,16 @@ spec:
               repository: docker.io/owntracks/frontend
               tag: 2.12.0  # {"$imagepolicy": "flux-system:owntracks-frontend:tag"}
             nameOverride: owntracks-frontend
+            probes:
+              liveness:
+                enabled: true
+              readiness:
+                enabled: true
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 30
+                  periodSeconds: 5
             ports:
               - containerPort: 8080
                 name: http
@@ -66,7 +76,7 @@ spec:
               - path: /
                 pathType: Prefix
                 service:
-                  name: main
+                  identifier: main
 
     persistence:
       config:
@@ -79,6 +89,8 @@ spec:
 
     service:
       main:
+        controller: main
+        primary: true
         ports:
           http:
             port: 8080

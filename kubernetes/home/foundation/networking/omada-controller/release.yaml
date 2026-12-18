@@ -14,7 +14,7 @@ spec:
         kind: HelmRepository
         name: bjw-s
         namespace: flux-system
-      version: 2.0.3  # {"$imagepolicy": "flux-system:app-template:tag"}
+      version: 3.7.3  # {"$imagepolicy": "flux-system:app-template:tag"}
   values:
     env: {}  # Necessary for the generic TZ patch to not fail
     controllers:
@@ -60,6 +60,7 @@ spec:
                 protocol: TCP
             probes:
               liveness:
+                enabled: true
                 custom: true
                 spec:
                   exec:
@@ -67,9 +68,17 @@ spec:
                       - /bin/sh
                       - -c
                       - '/healthcheck.sh'
+                  failureThreshold: 3
                   initialDelaySeconds: 60
                   periodSeconds: 30
                   timeoutSeconds: 30
+              readiness:
+                enabled: true
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 30
+                  periodSeconds: 5
             resources:
               limits:
                 memory: 2253Mi
@@ -90,7 +99,7 @@ spec:
               - path: /
                 pathType: Prefix
                 service:
-                  name: main
+                  identifier: main
         labels:
           probe: enabled
 
@@ -106,6 +115,8 @@ spec:
 
     service:
       main:
+        controller: main
+        primary: true
         ports:
           http:
             port: 8088

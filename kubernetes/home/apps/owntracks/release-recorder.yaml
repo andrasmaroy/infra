@@ -14,7 +14,7 @@ spec:
         kind: HelmRepository
         name: bjw-s
         namespace: flux-system
-      version: 2.0.3  # {"$imagepolicy": "flux-system:app-template:tag"}
+      version: 3.7.3  # {"$imagepolicy": "flux-system:app-template:tag"}
   values:
     env: {}  # Necessary for the generic TZ patch to not fail
     controllers:
@@ -39,6 +39,16 @@ spec:
               repository: docker.io/owntracks/recorder
               tag: 0.9.6  # {"$imagepolicy": "flux-system:owntracks-recorder:tag"}
             nameOverride: owntracks-recorder
+            probes:
+              liveness:
+                enabled: true
+              readiness:
+                enabled: true
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 30
+                  periodSeconds: 5
             ports:
               - containerPort: 8083
                 name: http
@@ -56,6 +66,7 @@ spec:
 
     ingress:
       main:
+        nameOverride: owntracks-recorder
         annotations:
           hajimari.io/icon: mdi:record-rec
           hajimari.io/appName: Recorder
@@ -69,7 +80,7 @@ spec:
               - path: /
                 pathType: Prefix
                 service:
-                  name: main
+                  identifier: main
         labels:
           probe: enabled
       public:
@@ -85,7 +96,7 @@ spec:
               - path: /
                 pathType: Prefix
                 service:
-                  name: main
+                  identifier: main
 
     persistence:
       config:
@@ -106,6 +117,8 @@ spec:
 
     service:
       main:
+        controller: main
+        primary: true
         ports:
           http:
             port: 8083

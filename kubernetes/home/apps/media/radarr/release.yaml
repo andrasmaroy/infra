@@ -13,7 +13,7 @@ spec:
         kind: HelmRepository
         name: bjw-s
         namespace: flux-system
-      version: 2.0.3  # {"$imagepolicy": "flux-system:app-template:tag"}
+      version: 3.7.3  # {"$imagepolicy": "flux-system:app-template:tag"}
   values:
     env: {}  # Necessary for the generic TZ patch to not fail
     controllers:
@@ -43,6 +43,7 @@ spec:
                 protocol: TCP
             probes:
               liveness:
+                enabled: true
                 custom: true
                 spec:
                   exec:
@@ -50,8 +51,17 @@ spec:
                       - /bin/sh
                       - '-c'
                       - 'wget -qO /dev/null http://localhost:7878/api/v3/system/status?apiKey=`xmlstarlet sel -t -v /Config/ApiKey /config/config.xml`'
+                  failureThreshold: 3
                   initialDelaySeconds: 60
+                  periodSeconds: 10
                   timeoutSeconds: 5
+              readiness:
+                enabled: true
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 30
+                  periodSeconds: 5
             resources:
               limits:
                 memory: 256Mi
@@ -81,20 +91,19 @@ spec:
               - path: /
                 pathType: Prefix
                 service:
-                  name: main
+                  identifier: main
         labels:
           probe: enabled
 
     persistence:
       config:
         enabled: true
-        mountPath: /config
+        accessMode: ReadWriteOnce
         retain: true
         size: 1Gi
         storageClass: longhorn
       media:
         enabled: true
-        mountPath: /media
         path: /tank/Media/Movies
         server: nas
         type: nfs
@@ -108,11 +117,12 @@ spec:
         type: configMap
       tmp:
         enabled: true
-        mountPath: /tmp
         type: emptyDir
 
     service:
       main:
+        controller: main
+        primary: true
         ports:
           http:
             port: 7878

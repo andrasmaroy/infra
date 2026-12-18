@@ -14,11 +14,12 @@ spec:
         kind: HelmRepository
         name: bjw-s
         namespace: flux-system
-      version: 2.0.3  # {"$imagepolicy": "flux-system:app-template:tag"}
+      version: 3.7.3  # {"$imagepolicy": "flux-system:app-template:tag"}
   values:
     env: {}  # Necessary for the generic TZ patch to not fail
     controllers:
       main:
+        nameOverride: tdarr
         pod:
           securityContext:
             fsGroup: 997
@@ -52,6 +53,16 @@ spec:
                 drop:
                   - ALL
               readOnlyRootFilesystem: false
+            probes:
+              liveness:
+                enabled: true
+              readiness:
+                enabled: true
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 30
+                  periodSeconds: 5
             ports:
               - containerPort: 8265
                 name: http
@@ -69,6 +80,7 @@ spec:
         enabled: true
         type: statefulset
         replicas: 1
+        revisionHistoryLimit: 10  # Kubernetes default, v3 would otherwise render 3
         rollingUpdate:
           partition: 0
         statefulset:
@@ -132,13 +144,14 @@ spec:
               - path: /
                 pathType: Prefix
                 service:
-                  name: main
+                  identifier: main
         labels:
           probe: enabled
 
     persistence:
       config:
         enabled: true
+        accessMode: ReadWriteOnce
         advancedMounts:
           main:
             main:
@@ -149,19 +162,19 @@ spec:
         storageClass: longhorn
       movies:
         enabled: true
-        mountPath: /media/movies
         path: /tank/Media/Movies
         server: nas
         type: nfs
       shows:
         enabled: true
-        mountPath: /media/shows
         path: /tank/Media/Shows
         server: nas
         type: nfs
 
     service:
       main:
+        controller: main
+        primary: true
         ports:
           http:
             port: 8265
