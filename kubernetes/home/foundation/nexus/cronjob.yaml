@@ -11,6 +11,7 @@ spec:
     spec:
       template:
         spec:
+          automountServiceAccountToken: false
           containers:
             - env:
                 - name: NEXUS_USER
@@ -37,10 +38,14 @@ spec:
                   cpu: 1m
                   memory: 128Mi
               securityContext:
+                allowPrivilegeEscalation: false
                 capabilities:
                   drop:
                     - ALL
                 readOnlyRootFilesystem: true
+                runAsNonRoot: true
+                runAsUser: 65534
+                runAsGroup: 65534
               volumeMounts:
                 - mountPath: /repo-cleanup.sh
                   name: repo-cleanup
