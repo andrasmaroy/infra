@@ -51,6 +51,8 @@ spec:
     persistence:
       enabled: true
       storageClass: longhorn
+    podLabels:
+      network-policy: webpublic
   postRenderers:
     - kustomize:
         patchesJson6902:
