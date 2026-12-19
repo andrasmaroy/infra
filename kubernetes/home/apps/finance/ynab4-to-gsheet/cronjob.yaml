@@ -11,8 +11,13 @@ spec:
     spec:
       template:
         spec:
+          automountServiceAccountToken: false
           containers:
             - env:
+                - name: HOME
+                  value: /tmp
+                - name: XDG_CACHE_HOME
+                  value: /tmp/.cache
                 - name: BUDGET
                   value: HUF Budget~06A6A692.ynab4
                 - name: BUDGET_EXTRA_TXN__EUR
@@ -42,20 +47,24 @@ spec:
                   cpu: 5m
                   memory: 200Mi
               securityContext:
+                allowPrivilegeEscalation: false
                 capabilities:
                   drop:
                     - ALL
                 readOnlyRootFilesystem: true
+                runAsNonRoot: true
+                runAsUser: 65534
+                runAsGroup: 65534
               volumeMounts:
                 - mountPath: /secrets
                   name: secrets
                   readOnly: true
-                - name: cache
-                  mountPath: /root/.cache
+                - name: tmp
+                  mountPath: /tmp
           restartPolicy: Never
           volumes:
             - name: secrets
               secret:
                 secretName: ynab4-to-gsheet
-            - name: cache
+            - name: tmp
               emptyDir: {}
