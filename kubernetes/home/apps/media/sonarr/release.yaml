@@ -38,7 +38,7 @@ spec:
             image:
               pullPolicy: IfNotPresent
               repository: docker.io/spritsail/sonarr
-              tag: 4.0.20
+              tag: 4.0.20  # {"$imagepolicy": "flux-system:sonarr:tag"}
             securityContext:
               allowPrivilegeEscalation: false
               capabilities:
