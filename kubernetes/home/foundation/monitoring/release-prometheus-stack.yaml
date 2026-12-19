@@ -250,6 +250,9 @@ spec:
     grafana:
       # Only the dashboard and datasource discovery sidecars need API access.
       automountServiceAccountToken: false
+      extraEmptyDirMounts:
+        - name: tmp
+          mountPath: /tmp
       extraContainerVolumes:
         - name: discovery-api
           projected:
