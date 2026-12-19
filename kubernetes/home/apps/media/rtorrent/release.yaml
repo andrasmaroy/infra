@@ -81,7 +81,7 @@ spec:
               TZ: ${TZ}
             image:
               repository: docker.io/jesec/rtorrent-flood
-              tag: master-distroless
+              tag: master-distroless@sha256:fd2a6103b38736580e79091f3b83609bb8d2fc0b5c4894c93ed879e6aa82d4a5
               pullPolicy: IfNotPresent
             nameOverride: rtorrent-flood
             probes:
