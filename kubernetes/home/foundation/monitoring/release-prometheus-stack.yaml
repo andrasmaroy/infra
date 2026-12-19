@@ -170,6 +170,8 @@ spec:
         labels:
           probe: enabled
       alertmanagerSpec:
+        image:
+          tag: v0.28.1  # {"$imagepolicy": "flux-system:alertmanager:tag"}
         automountServiceAccountToken: false
         externalUrl: https://alertmanager.kubi.${DOMAIN_LOCAL}
         resources:
@@ -248,6 +250,8 @@ spec:
                 send_resolved: true
 
     grafana:
+      image:
+        tag: 12.0.0-security-01  # {"$imagepolicy": "flux-system:grafana:tag"}
       # Only the dashboard and datasource discovery sidecars need API access.
       automountServiceAccountToken: false
       extraEmptyDirMounts:
@@ -421,7 +425,7 @@ spec:
           probe: enabled
       prometheusSpec:
         image:
-          tag: v3.4.1
+          tag: v3.4.1  # {"$imagepolicy": "flux-system:prometheus:tag"}
         externalUrl: https://prometheus.kubi.${DOMAIN_LOCAL}
         podMonitorSelectorNilUsesHelmValues: false
         retention: 7d
