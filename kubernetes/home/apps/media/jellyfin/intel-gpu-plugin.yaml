@@ -22,5 +22,15 @@ spec:
     kind: GitRepository
     name: intel-gpu-plugin
   path: "./deployments/gpu_plugin"
+  patches:
+    - target:
+        group: apps
+        version: v1
+        kind: DaemonSet
+        name: intel-gpu-plugin
+      patch: |-
+        - op: add
+          path: /spec/template/spec/automountServiceAccountToken
+          value: false
   prune: true
   timeout: 15m0s

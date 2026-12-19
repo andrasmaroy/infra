@@ -35,6 +35,15 @@ spec:
     - kustomize:
         patchesJson6902:
           - target:
+              group: apps
+              kind: Deployment
+              name: longhorn-ui
+              version: v1
+            patch:
+              - op: add
+                path: /spec/template/spec/automountServiceAccountToken
+                value: false
+          - target:
               group: networking.k8s.io
               kind: Ingress
               name: longhorn-ingress
