@@ -5,3 +5,4 @@ resources:
   - namespace.yaml
   - omada-controller
   - cloudflare-tunnel
+  - webpublic-egress
