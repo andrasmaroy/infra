@@ -60,6 +60,8 @@ spec:
             log.open_file = "log", (cfg.logfile)
             log.add_output = "info", "log"
 
+    defaultPodOptions:
+      automountServiceAccountToken: false
     controllers:
       main:
         pod:
