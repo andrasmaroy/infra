@@ -21,9 +21,13 @@ spec:
       automountServiceAccountToken: false
     controllers:
       main:
+        pod:
+          securityContext:
+            fsGroup: 65534
         containers:
           main:
             env:
+              HOME: /tmp
               TZ: ${TZ}
             image:
               repository: docker.io/rand256/valetudo-mapper
@@ -51,10 +55,14 @@ spec:
                 cpu: 200m
                 memory: 80Mi
             securityContext:
+              allowPrivilegeEscalation: false
               capabilities:
                 drop:
                   - ALL
               readOnlyRootFilesystem: true
+              runAsNonRoot: true
+              runAsUser: 65534
+              runAsGroup: 65534
 
     persistence:
       config:
@@ -65,10 +73,6 @@ spec:
         name: valetudo-mapper
         type: secret
       tmp:
-        enabled: true
-        medium: Memory
-        type: emptyDir
-      root:
         enabled: true
         medium: Memory
         type: emptyDir
