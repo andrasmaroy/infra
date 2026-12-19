@@ -34,10 +34,10 @@ spec:
         release: prom
     resources:
       limits:
-        memory: 26Mi
+        memory: 64Mi
       requests:
         cpu: 10m
-        memory: 16Mi
+        memory: 32Mi
     serviceMonitor:
       enabled: true
       extraLabels:
