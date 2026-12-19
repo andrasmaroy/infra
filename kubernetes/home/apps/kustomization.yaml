@@ -14,3 +14,6 @@ resources:
   - owntracks
   - hajimari
   - finance
+  - webpublic-egress/media
+  - webpublic-egress/owntracks
+  - webpublic-egress/vaultwarden

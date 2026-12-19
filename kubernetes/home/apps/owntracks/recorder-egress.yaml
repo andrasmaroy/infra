@@ -1,0 +1,27 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: owntracks-recorder-egress
+  namespace: owntracks
+spec:
+  podSelector:
+    matchLabels:
+      network-policy: webpublic
+      app.kubernetes.io/instance: owntracks-recorder
+      app.kubernetes.io/component: main
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: emqx-operator-system
+          podSelector:
+            matchLabels:
+              apps.emqx.io/instance: emqx
+              apps.emqx.io/db-role: core
+              apps.emqx.io/managed-by: emqx-operator
+      ports:
+        - protocol: TCP
+          port: 8883

@@ -63,6 +63,8 @@ spec:
     controllers:
       main:
         pod:
+          labels:
+            network-policy: webpublic
           securityContext:
             fsGroup: 997
             fsGroupChangePolicy: "OnRootMismatch"

@@ -88,3 +88,15 @@ spec:
                         name: immich-server
                         port:
                           name: http
+  postRenderers:
+    - kustomize:
+        patchesJson6902:
+          - target:
+              group: apps
+              kind: Deployment
+              name: immich-server
+              version: v1
+            patch:
+              - op: add
+                path: /spec/template/metadata/labels/network-policy
+                value: webpublic

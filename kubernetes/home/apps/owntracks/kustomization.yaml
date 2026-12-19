@@ -5,6 +5,7 @@ resources:
   - namespace.yaml
   - middlewares.yaml
   - release-recorder.yaml
+  - recorder-egress.yaml
   - release-frontend.yaml
   - image-updates.yaml
   - alerts.yaml
