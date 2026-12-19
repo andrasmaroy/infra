@@ -19,3 +19,22 @@ spec:
         name: emqx
         namespace: emqx-operator-system
       version: 2.2.25
+  postRenderers:
+    - kustomize:
+        patches:
+          - patch: |-
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: emqx-operator-controller-manager
+                namespace: emqx-operator-system
+              spec:
+                template:
+                  spec:
+                    containers:
+                      - name: manager
+                        securityContext:
+                          capabilities:
+                            drop:
+                              - ALL
+                          readOnlyRootFilesystem: true
