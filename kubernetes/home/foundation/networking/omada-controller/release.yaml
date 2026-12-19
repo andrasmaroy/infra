@@ -20,10 +20,15 @@ spec:
       automountServiceAccountToken: false
     controllers:
       main:
+        pod:
+          securityContext:
+            fsGroup: 508
+            fsGroupChangePolicy: OnRootMismatch
         containers:
           main:
             nameOverride: omada
             env:
+              ROOTLESS: "true"
               TZ: ${TZ}
             image:
               pullPolicy: IfNotPresent
@@ -31,6 +36,14 @@ spec:
               tag: "5.13"  # {"$imagepolicy": "flux-system:omada:tag"}
             securityContext:
               allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
+              readOnlyRootFilesystem: true
+              # Match the existing Omada database owner.
+              runAsUser: 508
+              runAsGroup: 508
+              runAsNonRoot: true
             ports:
               - containerPort: 8088
                 name: http
@@ -113,6 +126,20 @@ spec:
         retain: true
         size: 1Gi
         storageClass: longhorn
+      logs:
+        enabled: true
+        type: emptyDir
+        globalMounts:
+          - path: /opt/tplink/EAPController/logs
+      # The rootless entrypoint populates this directory from properties.defaults.
+      properties:
+        enabled: true
+        type: emptyDir
+        globalMounts:
+          - path: /opt/tplink/EAPController/properties
+      tmp:
+        enabled: true
+        type: emptyDir
 
     service:
       main:
