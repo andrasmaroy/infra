@@ -69,6 +69,7 @@ spec:
                 memory: 172Mi
                 cpu: 3m
             securityContext:
+              allowPrivilegeEscalation: false
               capabilities:
                 drop:
                   - ALL

@@ -108,6 +108,7 @@ spec:
                 memory: 4Gi
                 cpu: 50m
             securityContext:
+              allowPrivilegeEscalation: false
               capabilities:
                 drop:
                   - ALL
