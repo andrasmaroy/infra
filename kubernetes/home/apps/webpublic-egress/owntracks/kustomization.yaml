@@ -4,3 +4,13 @@ kind: Kustomization
 namespace: owntracks
 resources:
   - ../../../webpublic-egress/base
+patches:
+  - target:
+      kind: NetworkPolicy
+      name: webpublic-egress
+    patch: |-
+      - op: test
+        path: /spec/egress/0/to/0/ipBlock/cidr
+        value: 0.0.0.0/0
+      - op: remove
+        path: /spec/egress/0
