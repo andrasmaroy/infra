@@ -405,7 +405,7 @@ spec:
           probe: enabled
       prometheusSpec:
         image:
-          tag: v2.44.0
+          tag: v2.55.1
         externalUrl: https://prometheus.kubi.${DOMAIN_LOCAL}
         podMonitorSelectorNilUsesHelmValues: false
         retention: 7d
