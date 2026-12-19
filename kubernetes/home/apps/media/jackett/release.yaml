@@ -16,6 +16,8 @@ spec:
         namespace: flux-system
       version: 3.7.3 # {"$imagepolicy": "flux-system:app-template:tag"}
   values:
+    defaultPodOptions:
+      automountServiceAccountToken: false
     controllers:
       main:
         pod:
@@ -24,10 +26,15 @@ spec:
             fsGroupChangePolicy: "OnRootMismatch"
         containers:
           main:
+            # Run Jackett directly because s6 requires ownership of /run.
+            command:
+              - "/app/Jackett/jackett"
+            args:
+              - "--NoUpdates"
+              - "--DataFolder=/config/Jackett"
             env:
-              AUTO_UPDATE: "false"
-              PUID: 912
-              PGID: 997
+              # The image defaults to /run/jackett-temp, normally created by s6.
+              TMPDIR: /tmp
               TZ: ${TZ}
             image:
               repository: docker.io/linuxserver/jackett
@@ -67,13 +74,10 @@ spec:
                 memory: 172Mi
                 cpu: 3m
             securityContext:
+              allowPrivilegeEscalation: false
               capabilities:
                 drop:
                   - ALL
-                add:
-                  - CHOWN
-                  - SETUID
-                  - SETGID
               readOnlyRootFilesystem: true
               runAsGroup: 997
               runAsNonRoot: true
@@ -104,9 +108,6 @@ spec:
         retain: true
         size: 1Gi
         storageClass: longhorn
-      run:
-        enabled: true
-        type: emptyDir
       tmp:
         enabled: true
         type: emptyDir

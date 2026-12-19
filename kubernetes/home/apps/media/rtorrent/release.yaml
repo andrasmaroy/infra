@@ -60,6 +60,8 @@ spec:
             log.open_file = "log", (cfg.logfile)
             log.add_output = "info", "log"
 
+    defaultPodOptions:
+      automountServiceAccountToken: false
     controllers:
       main:
         pod:
@@ -106,6 +108,7 @@ spec:
                 memory: 4Gi
                 cpu: 50m
             securityContext:
+              allowPrivilegeEscalation: false
               capabilities:
                 drop:
                   - ALL

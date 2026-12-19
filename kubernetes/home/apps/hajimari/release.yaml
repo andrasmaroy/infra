@@ -65,6 +65,10 @@ spec:
       data:
         enabled: false
     securityContext:
+      allowPrivilegeEscalation: false
+      runAsNonRoot: true
+      runAsUser: 100
+      runAsGroup: 101
       readOnlyRootFilesystem: true
       capabilities:
         drop:

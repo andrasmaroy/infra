@@ -17,6 +17,7 @@ spec:
         namespace: nexus
       version: 5.22.0   # {"$imagepolicy": "flux-system:nexus-chart:tag"}
   values:
+    chownDataDir: false
     bashImage:
       repository: docker.io/bash
     service:

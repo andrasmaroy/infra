@@ -18,8 +18,13 @@ spec:
         kind: HelmRepository
         name: prometheus-community
         namespace: monitoring
-      version: 0.7.0  # {"$imagepolicy": "flux-system:prometheus-smartctl-exporter:tag"}
+      version: 0.20.1  # {"$imagepolicy": "flux-system:prometheus-smartctl-exporter:tag"}
   values:
+    serviceAccount:
+      create: false
+      name: smartctl-exporter
+    rbac:
+      create: false
     nodeSelector:
       kubernetes.io/arch: amd64
       node.longhorn.io/create-default-disk: "true"
@@ -29,10 +34,10 @@ spec:
         release: prom
     resources:
       limits:
-        memory: 26Mi
+        memory: 64Mi
       requests:
         cpu: 10m
-        memory: 16Mi
+        memory: 32Mi
     serviceMonitor:
       enabled: true
       extraLabels:

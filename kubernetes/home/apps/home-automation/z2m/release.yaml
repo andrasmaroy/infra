@@ -17,11 +17,17 @@ spec:
         namespace: flux-system
       version: 3.7.3  # {"$imagepolicy": "flux-system:app-template:tag"}
   values:
+    defaultPodOptions:
+      automountServiceAccountToken: false
     controllers:
       main:
+        pod:
+          securityContext:
+            fsGroup: 65534
         containers:
           main:
             env:
+              HOME: /tmp
               TZ: ${TZ}
               ZIGBEE2MQTT_DATA: /data
             image:
@@ -29,6 +35,15 @@ spec:
               tag: "1.34.0"  # {"$imagepolicy": "flux-system:zigbee2mqtt:tag"}
               pullPolicy: IfNotPresent
             nameOverride: zigbee2mqtt
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
+              readOnlyRootFilesystem: true
+              runAsNonRoot: true
+              runAsUser: 65534
+              runAsGroup: 65534
             probes:
               liveness:
                 enabled: true
@@ -69,6 +84,9 @@ spec:
           probe: enabled
 
     persistence:
+      tmp:
+        enabled: true
+        type: emptyDir
       data:
         accessMode: ReadWriteOnce
         enabled: true

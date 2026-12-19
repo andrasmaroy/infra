@@ -18,7 +18,78 @@ spec:
     name: kube-prometheus-stack
   policy:
     semver:
-      range: '*'
+      # Chart 73 and later require Kubernetes 1.25 or newer.
+      range: '<73.0.0'
+---
+apiVersion: image.toolkit.fluxcd.io/v1beta1
+kind: ImageRepository
+metadata:
+  name: prometheus
+  namespace: flux-system
+spec:
+  image: quay.io/prometheus/prometheus
+  interval: 24h0m0s
+---
+apiVersion: image.toolkit.fluxcd.io/v1beta1
+kind: ImagePolicy
+metadata:
+  name: prometheus
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: prometheus
+  filterTags:
+    pattern: '^v[0-9]+\.[0-9]+\.[0-9]+$'
+  policy:
+    semver:
+      range: '>=3.4.1 <4.0.0'
+---
+apiVersion: image.toolkit.fluxcd.io/v1beta1
+kind: ImageRepository
+metadata:
+  name: grafana
+  namespace: flux-system
+spec:
+  image: docker.io/grafana/grafana
+  interval: 24h0m0s
+---
+apiVersion: image.toolkit.fluxcd.io/v1beta1
+kind: ImagePolicy
+metadata:
+  name: grafana
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: grafana
+  filterTags:
+    pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+  policy:
+    semver:
+      # Do not replace 12.0.0-security-01 with the older 12.0.0 build.
+      range: '>12.0.0 <13.0.0'
+---
+apiVersion: image.toolkit.fluxcd.io/v1beta1
+kind: ImageRepository
+metadata:
+  name: alertmanager
+  namespace: flux-system
+spec:
+  image: quay.io/prometheus/alertmanager
+  interval: 24h0m0s
+---
+apiVersion: image.toolkit.fluxcd.io/v1beta1
+kind: ImagePolicy
+metadata:
+  name: alertmanager
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: alertmanager
+  filterTags:
+    pattern: '^v[0-9]+\.[0-9]+\.[0-9]+$'
+  policy:
+    semver:
+      range: '>=0.28.1 <1.0.0'
 ---
 apiVersion: image.toolkit.fluxcd.io/v1beta1
 kind: ImageRepository

@@ -17,6 +17,13 @@ spec:
         namespace: vaultwarden
       version: 1.4.0
   values:
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+          - ALL
+      readOnlyRootFilesystem: true
+      runAsNonRoot: true
     image:
       tag: 1.37.4
     database:

@@ -15,7 +15,7 @@ spec:
         kind: HelmRepository
         name: prometheus-community
         namespace: monitoring
-      version: 56.6.2  # {"$imagepolicy": "flux-system:kube-prometheus-stack:tag"}
+      version: 72.9.1  # {"$imagepolicy": "flux-system:kube-prometheus-stack:tag"}
   valuesFrom:
     - kind: Secret
       name: cluster-info
@@ -34,6 +34,19 @@ spec:
       valuesKey: control-nodes
       targetPath: kubeScheduler.endpoints
   values:
+    crds:
+      upgradeJob:
+        enabled: true
+        image:
+          busybox:
+            tag: "1.37.0"
+          # registry.k8s.io/kubectl has no v1.22.6 image. Revisit on cluster upgrade.
+          kubectl:
+            registry: docker.io
+            repository: alpine/k8s
+            tag: "1.22.6"
+        env:
+          HOME: /tmp
     defaultRules:
       disabled:
         KubeClientCertificateExpiration: true
@@ -157,6 +170,9 @@ spec:
         labels:
           probe: enabled
       alertmanagerSpec:
+        image:
+          tag: v0.28.1  # {"$imagepolicy": "flux-system:alertmanager:tag"}
+        automountServiceAccountToken: false
         externalUrl: https://alertmanager.kubi.${DOMAIN_LOCAL}
         resources:
           requests:
@@ -234,6 +250,35 @@ spec:
                 send_resolved: true
 
     grafana:
+      image:
+        tag: 12.0.0-security-01  # {"$imagepolicy": "flux-system:grafana:tag"}
+      # Only the dashboard and datasource discovery sidecars need API access.
+      automountServiceAccountToken: false
+      extraEmptyDirMounts:
+        - name: tmp
+          mountPath: /tmp
+      extraContainerVolumes:
+        - name: discovery-api
+          projected:
+            sources:
+              - serviceAccountToken:
+                  path: token
+                  expirationSeconds: 3600
+              - configMap:
+                  name: kube-root-ca.crt
+                  items:
+                    - key: ca.crt
+                      path: ca.crt
+              - downwardAPI:
+                  items:
+                    - path: namespace
+                      fieldRef:
+                        fieldPath: metadata.namespace
+      containerSecurityContext:
+        readOnlyRootFilesystem: true
+      downloadDashboards:
+        securityContext:
+          readOnlyRootFilesystem: true
       defaultDashboardsTimezone: "${TZ}"
       adminUser: null
       adminPassword: null
@@ -297,6 +342,18 @@ spec:
         limits:
           memory: 150Mi
       sidecar:
+        dashboards:
+          extraMounts:
+            - name: discovery-api
+              mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+              readOnly: true
+        datasources:
+          extraMounts:
+            - name: discovery-api
+              mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+              readOnly: true
+        securityContext:
+          readOnlyRootFilesystem: true
         resources:
           requests:
             cpu: 2m
@@ -313,14 +370,21 @@ spec:
         insecureSkipVerify: true
 
     kube-state-metrics:
+      containerSecurityContext:
+        readOnlyRootFilesystem: true
       resources:
         limits:
-          memory: 40Mi
+          memory: 96Mi
         requests:
           cpu: 3m
-          memory: 32Mi
+          memory: 48Mi
 
     prometheus-node-exporter:
+      containerSecurityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+            - ALL
       nodeSelector:
         kubernetes.io/os: linux
         kubernetes.io/arch: amd64
@@ -361,7 +425,7 @@ spec:
           probe: enabled
       prometheusSpec:
         image:
-          tag: v2.44.0
+          tag: v3.4.1  # {"$imagepolicy": "flux-system:prometheus:tag"}
         externalUrl: https://prometheus.kubi.${DOMAIN_LOCAL}
         podMonitorSelectorNilUsesHelmValues: false
         retention: 7d

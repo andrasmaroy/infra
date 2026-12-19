@@ -29,3 +29,15 @@ spec:
           service: https://traefik.kube-system.svc.cluster.local:8443
           originRequest:
             matchSNItoHost: true
+  postRenderers:
+    - kustomize:
+        patchesJson6902:
+          - target:
+              group: apps
+              version: v1
+              kind: Deployment
+              name: cloudflare-tunnel
+            patch:
+              - op: add
+                path: /spec/template/spec/automountServiceAccountToken
+                value: false
