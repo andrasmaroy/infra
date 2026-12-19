@@ -15,7 +15,7 @@ spec:
         kind: HelmRepository
         name: prometheus-community
         namespace: monitoring
-      version: 56.6.2  # {"$imagepolicy": "flux-system:kube-prometheus-stack:tag"}
+      version: 65.3.2  # {"$imagepolicy": "flux-system:kube-prometheus-stack:tag"}
   valuesFrom:
     - kind: Secret
       name: cluster-info
@@ -157,6 +157,7 @@ spec:
         labels:
           probe: enabled
       alertmanagerSpec:
+        automountServiceAccountToken: false
         externalUrl: https://alertmanager.kubi.${DOMAIN_LOCAL}
         resources:
           requests:
@@ -234,6 +235,30 @@ spec:
                 send_resolved: true
 
     grafana:
+      # Only the dashboard and datasource discovery sidecars need API access.
+      automountServiceAccountToken: false
+      extraContainerVolumes:
+        - name: discovery-api
+          projected:
+            sources:
+              - serviceAccountToken:
+                  path: token
+                  expirationSeconds: 3600
+              - configMap:
+                  name: kube-root-ca.crt
+                  items:
+                    - key: ca.crt
+                      path: ca.crt
+              - downwardAPI:
+                  items:
+                    - path: namespace
+                      fieldRef:
+                        fieldPath: metadata.namespace
+      containerSecurityContext:
+        readOnlyRootFilesystem: true
+      downloadDashboards:
+        securityContext:
+          readOnlyRootFilesystem: true
       defaultDashboardsTimezone: "${TZ}"
       adminUser: null
       adminPassword: null
@@ -297,6 +322,18 @@ spec:
         limits:
           memory: 150Mi
       sidecar:
+        dashboards:
+          extraMounts:
+            - name: discovery-api
+              mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+              readOnly: true
+        datasources:
+          extraMounts:
+            - name: discovery-api
+              mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+              readOnly: true
+        securityContext:
+          readOnlyRootFilesystem: true
         resources:
           requests:
             cpu: 2m
@@ -313,6 +350,8 @@ spec:
         insecureSkipVerify: true
 
     kube-state-metrics:
+      containerSecurityContext:
+        readOnlyRootFilesystem: true
       resources:
         limits:
           memory: 40Mi
@@ -321,6 +360,11 @@ spec:
           memory: 32Mi
 
     prometheus-node-exporter:
+      containerSecurityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+            - ALL
       nodeSelector:
         kubernetes.io/os: linux
         kubernetes.io/arch: amd64
