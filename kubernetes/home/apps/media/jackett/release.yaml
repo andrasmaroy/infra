@@ -33,6 +33,8 @@ spec:
               - "--NoUpdates"
               - "--DataFolder=/config/Jackett"
             env:
+              # The image defaults to /run/jackett-temp, normally created by s6.
+              TMPDIR: /tmp
               TZ: ${TZ}
             image:
               repository: docker.io/linuxserver/jackett
