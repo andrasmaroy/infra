@@ -16,6 +16,9 @@ metadata:
 spec:
   imageRepositoryRef:
     name: radarr
+  filterTags:
+    pattern: '^(?P<major>\d+)\.(?P<minor>\d+)\.(?P<patch>\d+)\.\d+$'
+    extract: '$major.$minor.$patch'
   policy:
     semver:
       range: '*'
