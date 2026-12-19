@@ -16,6 +16,9 @@ metadata:
 spec:
   imageRepositoryRef:
     name: jellyfin
+  filterTags:
+    pattern: '^(?P<major>\d+)\.(?P<minor>\d+)\.\d{8}-(?P<patch>\d+)$'
+    extract: '$major.$minor.$patch'
   policy:
     semver:
-      range: '*'
+      range: '>=12.0.0'
