@@ -9,7 +9,6 @@ resources:
   - home-automation
   - media
   - vaultwarden
-  - tailscale
   - grocy
   - owntracks
   - hajimari
