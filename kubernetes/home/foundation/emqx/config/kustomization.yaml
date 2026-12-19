@@ -4,6 +4,7 @@ kind: Kustomization
 resources:
   - certificate.yaml
   - cluster.yaml
+  - serviceaccount.yaml
 
 secretGenerator:
   - name: monitoring-api-key

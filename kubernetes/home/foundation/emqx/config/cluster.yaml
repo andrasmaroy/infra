@@ -6,6 +6,7 @@ metadata:
   namespace: emqx-operator-system
 spec:
   image: docker.io/emqx:5.7.2
+  serviceAccountName: emqx-core
   bootstrapAPIKeys:
     - secretRef:
         key:
@@ -16,6 +17,15 @@ spec:
           secretKey: secret
   coreTemplate:
     spec:
+      containerSecurityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+            - ALL
+        readOnlyRootFilesystem: true
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
       envFrom:
         - secretRef:
             name: dashboard-password
@@ -43,6 +53,8 @@ spec:
         - name: EMQX_TELEMETRY__ENABLE
           value: 'false'
       extraVolumes:
+        - name: tmp
+          emptyDir: {}
         - name: emqx-tls
           secret:
             secretName: letsencrypt-emqx
@@ -53,6 +65,8 @@ spec:
           secret:
             secretName: auth-bootstrap
       extraVolumeMounts:
+        - name: tmp
+          mountPath: /tmp
         - mountPath: /opt/emqx/etc/certs/key.pem
           name: emqx-tls
           readOnly: true
