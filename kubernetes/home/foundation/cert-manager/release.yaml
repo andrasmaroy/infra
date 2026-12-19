@@ -1,4 +1,3 @@
----
 apiVersion: helm.toolkit.fluxcd.io/v2beta1
 kind: HelmRelease
 metadata:
@@ -15,7 +14,7 @@ spec:
         kind: HelmRepository
         name: jetstack
         namespace: cert-manager
-      version: v1.17.2  # {"$imagepolicy": "flux-system:cert-manager-chart:tag"}
+      version: 1.22.0 # {"$imagepolicy": "flux-system:cert-manager-chart:tag"}
   values:
     crds:
       enabled: true

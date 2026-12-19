@@ -1,4 +1,3 @@
----
 apiVersion: helm.toolkit.fluxcd.io/v2beta1
 kind: HelmRelease
 metadata:
@@ -14,7 +13,7 @@ spec:
         kind: HelmRepository
         name: bjw-s
         namespace: flux-system
-      version: 3.7.3  # {"$imagepolicy": "flux-system:app-template:tag"}
+      version: 3.7.3 # {"$imagepolicy": "flux-system:app-template:tag"}
   values:
     defaultPodOptions:
       automountServiceAccountToken: false
@@ -29,7 +28,7 @@ spec:
               TZ: ${TZ}
             image:
               repository: docker.io/owntracks/frontend
-              tag: 2.12.0  # {"$imagepolicy": "flux-system:owntracks-frontend:tag"}
+              tag: 2.15.3 # {"$imagepolicy": "flux-system:owntracks-frontend:tag"}
             nameOverride: owntracks-frontend
             probes:
               liveness:
@@ -60,7 +59,6 @@ spec:
               requests:
                 cpu: 1m
                 memory: 4Mi
-
     ingress:
       main:
         enabled: true
@@ -79,7 +77,6 @@ spec:
                 pathType: Prefix
                 service:
                   identifier: main
-
     persistence:
       config:
         enabled: true
@@ -88,7 +85,6 @@ spec:
             subPath: config.js
         name: owntracks-frontend
         type: configMap
-
     service:
       main:
         controller: main

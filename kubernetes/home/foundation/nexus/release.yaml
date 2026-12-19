@@ -1,4 +1,3 @@
----
 apiVersion: helm.toolkit.fluxcd.io/v2beta1
 kind: HelmRelease
 metadata:
@@ -15,7 +14,7 @@ spec:
         kind: HelmRepository
         name: stevehipwell
         namespace: nexus
-      version: 5.22.0   # {"$imagepolicy": "flux-system:nexus-chart:tag"}
+      version: 5.28.0 # {"$imagepolicy": "flux-system:nexus-chart:tag"}
   values:
     chownDataDir: false
     bashImage:
@@ -48,26 +47,21 @@ spec:
         traefik.ingress.kubernetes.io/router.entrypoints: websecure
         traefik.ingress.kubernetes.io/router.middlewares: kube-system-trustednetworks-ipwhitelist@kubernetescrd
         traefik.ingress.kubernetes.io/router.tls: "true"
-
     env:
       - name: TZ
         value: ${TZ}
-
     persistence:
       enabled: true
       storageClass: longhorn
       size: 50Gi
-
     resources:
       limits:
         memory: 4Gi
       requests:
         cpu: 150m
         memory: 3Gi
-
     rootPassword:
       secret: nexus-auth
-
     config:
       enabled: true
       anonymous:

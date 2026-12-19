@@ -1,4 +1,3 @@
----
 apiVersion: helm.toolkit.fluxcd.io/v2beta1
 kind: HelmRelease
 metadata:
@@ -15,7 +14,7 @@ spec:
         kind: HelmRepository
         name: prometheus-community
         namespace: monitoring
-      version: 72.9.1  # {"$imagepolicy": "flux-system:kube-prometheus-stack:tag"}
+      version: 72.9.1 # {"$imagepolicy": "flux-system:kube-prometheus-stack:tag"}
   valuesFrom:
     - kind: Secret
       name: cluster-info
@@ -59,15 +58,12 @@ spec:
               - alert: KubePodCrashLooping
                 annotations:
                   description: >-
-                    Pod {{ $labels.namespace }}/{{ $labels.pod }} ({{
-                    $labels.container }}) is in waiting state (reason:
-                    "CrashLoopBackOff").
+                    Pod {{ $labels.namespace }}/{{ $labels.pod }} ({{ $labels.container }}) is in waiting state (reason: "CrashLoopBackOff").
                   runbook_url: >-
                     https://runbooks.prometheus-operator.dev/runbooks/kubernetes/kubepodcrashlooping
                   summary: Pod is crash looping.
                 expr: >-
-                  max_over_time(kube_pod_container_status_waiting_reason{reason="CrashLoopBackOff",
-                  job="kube-state-metrics", namespace=~".*"}[5m]) >= 1
+                  max_over_time(kube_pod_container_status_waiting_reason{reason="CrashLoopBackOff", job="kube-state-metrics", namespace=~".*"}[5m]) >= 1
                 for: 5m
                 labels:
                   severity: critical
@@ -76,8 +72,7 @@ spec:
               - alert: PodNearMemoryLimit
                 annotations:
                   description: >-
-                    Pod {{ $labels.namespace }}/{{ $labels.pod }} is using
-                    {{ $value }}% of memory limit for longer than 15 minutes.
+                    Pod {{ $labels.namespace }}/{{ $labels.pod }} is using {{ $value }}% of memory limit for longer than 15 minutes.
                   summary: Pod memory usage above 90% of limit for more than 15 minutes.
                 expr: |-
                   (
@@ -99,8 +94,7 @@ spec:
               - alert: PodHighCPUUsage
                 annotations:
                   description: >-
-                    Pod {{ $labels.namespace }}/{{ $labels.pod }} is using
-                    {{ $value }}% of CPU request for longer than 15 minutes.
+                    Pod {{ $labels.namespace }}/{{ $labels.pod }} is using {{ $value }}% of CPU request for longer than 15 minutes.
                   summary: Pod CPU usage has been high for more than 15 minutes.
                 expr: |-
                   (
@@ -122,9 +116,7 @@ spec:
               - alert: LowCPUPodCPUUsageExceeded
                 annotations:
                   description: >-
-                    Pod {{ $labels.namespace }}/{{ $labels.pod }} is
-                    overutilizing {{ $value }}% of low CPU request for longer
-                    than 15 minutes.
+                    Pod {{ $labels.namespace }}/{{ $labels.pod }} is overutilizing {{ $value }}% of low CPU request for longer than 15 minutes.
                   summary: Pod CPU usage has been high for more than 15 minutes.
                 expr: |-
                   (
@@ -148,14 +140,12 @@ spec:
               - alert: TemperatureHigh
                 annotations:
                   description: >-
-                    Temperature has been {{ $value }} for more than 5 minutes
-                    for {{ $labels.chip }} on {{ $labels.nodename }}
+                    Temperature has been {{ $value }} for more than 5 minutes for {{ $labels.chip }} on {{ $labels.nodename }}
                   summary: Temperature alert - {{ $labels.nodename }}
                 expr: (node_hwmon_temp_celsius > 75) * on (instance) group_left (nodename) node_uname_info{nodename=~".+"}
                 for: 5m
                 labels:
                   severity: critical
-
     alertmanager:
       ingress:
         enabled: true
@@ -171,7 +161,7 @@ spec:
           probe: enabled
       alertmanagerSpec:
         image:
-          tag: v0.28.1  # {"$imagepolicy": "flux-system:alertmanager:tag"}
+          tag: v0.35.1 # {"$imagepolicy": "flux-system:alertmanager:tag"}
         automountServiceAccountToken: false
         externalUrl: https://alertmanager.kubi.${DOMAIN_LOCAL}
         resources:
@@ -248,10 +238,9 @@ spec:
             email_configs:
               - to: "${EMAIL_ADDRESS}"
                 send_resolved: true
-
     grafana:
       image:
-        tag: 12.0.0-security-01  # {"$imagepolicy": "flux-system:grafana:tag"}
+        tag: 12.4.17 # {"$imagepolicy": "flux-system:grafana:tag"}
       # Only the dashboard and datasource discovery sidecars need API access.
       automountServiceAccountToken: false
       extraEmptyDirMounts:
@@ -360,7 +349,6 @@ spec:
             memory: 100Mi
           limits:
             memory: 128Mi
-
     kubeScheduler:
       service:
         port: 10259
@@ -368,7 +356,6 @@ spec:
       serviceMonitor:
         https: true
         insecureSkipVerify: true
-
     kube-state-metrics:
       containerSecurityContext:
         readOnlyRootFilesystem: true
@@ -378,7 +365,6 @@ spec:
         requests:
           cpu: 3m
           memory: 48Mi
-
     prometheus-node-exporter:
       containerSecurityContext:
         allowPrivilegeEscalation: false
@@ -394,7 +380,6 @@ spec:
         requests:
           cpu: 10m
           memory: 32Mi
-
     prometheusOperator:
       resources:
         limits:
@@ -409,7 +394,6 @@ spec:
           requests:
             cpu: 1m
             memory: 32Mi
-
     prometheus:
       ingress:
         enabled: true
@@ -425,7 +409,7 @@ spec:
           probe: enabled
       prometheusSpec:
         image:
-          tag: v3.4.1  # {"$imagepolicy": "flux-system:prometheus:tag"}
+          tag: v3.17.0 # {"$imagepolicy": "flux-system:prometheus:tag"}
         externalUrl: https://prometheus.kubi.${DOMAIN_LOCAL}
         podMonitorSelectorNilUsesHelmValues: false
         retention: 7d
