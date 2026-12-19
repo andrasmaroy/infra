@@ -21,6 +21,8 @@ spec:
     controllers:
       main:
         pod:
+          securityContext:
+            fsGroup: 65534
           nodeSelector:
             kubernetes.io/hostname: nas
         containers:
@@ -50,7 +52,14 @@ spec:
                 name: http
                 protocol: TCP
             securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
               readOnlyRootFilesystem: true
+              runAsNonRoot: true
+              runAsUser: 65534
+              runAsGroup: 65534
             resources:
               limits:
                 memory: 1Gi
@@ -76,6 +85,9 @@ spec:
           probe: enabled
 
     persistence:
+      tmp:
+        enabled: true
+        type: emptyDir
       config:
         enabled: true
         type: emptyDir
