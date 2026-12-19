@@ -20,6 +20,8 @@ spec:
       main:
         pod:
           priorityClassName: public
+          labels:
+            network-policy: webpublic
           securityContext:
             fsGroup: 997
             fsGroupChangePolicy: "OnRootMismatch"
