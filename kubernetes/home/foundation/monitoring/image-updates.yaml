@@ -18,7 +18,8 @@ spec:
     name: kube-prometheus-stack
   policy:
     semver:
-      range: '*'
+      # Chart 73 and later require Kubernetes 1.25 or newer.
+      range: '<73.0.0'
 ---
 apiVersion: image.toolkit.fluxcd.io/v1beta1
 kind: ImageRepository

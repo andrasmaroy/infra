@@ -15,7 +15,7 @@ spec:
         kind: HelmRepository
         name: prometheus-community
         namespace: monitoring
-      version: 65.3.2  # {"$imagepolicy": "flux-system:kube-prometheus-stack:tag"}
+      version: 72.9.1  # {"$imagepolicy": "flux-system:kube-prometheus-stack:tag"}
   valuesFrom:
     - kind: Secret
       name: cluster-info
@@ -34,6 +34,19 @@ spec:
       valuesKey: control-nodes
       targetPath: kubeScheduler.endpoints
   values:
+    crds:
+      upgradeJob:
+        enabled: true
+        image:
+          busybox:
+            tag: "1.37.0"
+          # registry.k8s.io/kubectl has no v1.22.6 image. Revisit on cluster upgrade.
+          kubectl:
+            registry: docker.io
+            repository: alpine/k8s
+            tag: "1.22.6"
+        env:
+          HOME: /tmp
     defaultRules:
       disabled:
         KubeClientCertificateExpiration: true
