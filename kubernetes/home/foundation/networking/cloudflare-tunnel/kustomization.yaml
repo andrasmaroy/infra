@@ -4,6 +4,7 @@ kind: Kustomization
 resources:
   - repository.yaml
   - release.yaml
+  - egress.yaml
   - image-updates.yaml
   - alerts.yaml
 

@@ -4,6 +4,7 @@ kind: Kustomization
 resources:
   - repository.yaml
   - release.yaml
+  - server-egress.yaml
 
 secretGenerator:
   - name: immich-database-app
