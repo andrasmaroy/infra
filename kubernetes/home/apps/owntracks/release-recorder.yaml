@@ -21,6 +21,8 @@ spec:
     controllers:
       main:
         pod:
+          securityContext:
+            fsGroup: 65534
           priorityClassName: public
           labels:
             network-policy: webpublic
@@ -57,6 +59,11 @@ spec:
                 name: http
                 protocol: TCP
             securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              runAsNonRoot: true
+              runAsUser: 65534
+              runAsGroup: 65534
               capabilities:
                 drop:
                   - ALL
@@ -102,6 +109,9 @@ spec:
                   identifier: main
 
     persistence:
+      tmp:
+        enabled: true
+        type: emptyDir
       config:
         enabled: true
         globalMounts:
