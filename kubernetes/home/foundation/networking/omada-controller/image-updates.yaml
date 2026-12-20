@@ -21,4 +21,4 @@ spec:
     extract: '$semver'
   policy:
     semver:
-      range: '*'
+      range: '<6.0.0'
