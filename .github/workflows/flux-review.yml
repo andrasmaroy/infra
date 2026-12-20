@@ -1,0 +1,91 @@
+---
+name: Flux upgrade review
+
+# The auto-PR uses GITHUB_TOKEN, so don't rely on a pull_request event.
+# Run from the default branch after both PR creation and subsequent pushes.
+on:
+  workflow_run:
+    workflows: [Flux auto-PR]
+    branches: [flux-image-updates]
+    types: [completed]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  review:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    concurrency: flux-upgrade-review
+    env:
+      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Find the open Flux PR for this commit
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          number=$(gh api "repos/$GH_REPO/pulls?state=open&base=main&head=${GITHUB_REPOSITORY_OWNER}:flux-image-updates" |
+            jq -r '.[] | select(.head.sha == env.HEAD_SHA) | .number')
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        if: steps.pr.outputs.number
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            kubernetes
+            .github/prompts
+
+      - name: Get the full upgrade diff
+        if: steps.pr.outputs.number
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh pr diff ${{ steps.pr.outputs.number }} > upgrade.diff
+
+      # Fine-grained PAT with only the Copilot Requests account permission.
+      - name: Check upstream releases against the manifests
+        if: steps.pr.outputs.number
+        id: review
+        timeout-minutes: 20
+        env:
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+        run: |
+          : "${COPILOT_GITHUB_TOKEN:?Set the COPILOT_GITHUB_TOKEN Actions secret}"
+          npx --yes @github/copilot@1.0.129 \
+            --no-auto-update --no-custom-instructions --disable-builtin-mcps --no-ask-user \
+            --available-tools=view,glob,grep,web_fetch --allow-tool=read --allow-all-urls \
+            --silent -p "$(cat .github/prompts/flux-review.md)" > "$RUNNER_TEMP/review.md"
+          test -s "$RUNNER_TEMP/review.md"
+
+      - name: Refresh the review comment if the PR is still current
+        if: always() && !cancelled() && steps.pr.outputs.number
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ steps.pr.outputs.number }}
+          RESULT: ${{ steps.review.outcome }}
+        run: |
+          current=$(gh api "repos/$GH_REPO/pulls/$PR" --jq 'select(.state == "open") | .head.sha')
+          [[ "$current" == "$HEAD_SHA" ]] || exit 0
+
+          comments="repos/$GH_REPO/issues/comments"
+          thread="repos/$GH_REPO/issues/$PR/comments"
+          id=$(gh api --paginate "$thread" --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- flux-upgrade-review -->"))) | .id')
+          {
+            echo '<!-- flux-upgrade-review -->'
+            echo "## Copilot upgrade review · ${HEAD_SHA:0:7}"
+            echo
+            if [[ "$RESULT" == success ]]; then
+              cat "$RUNNER_TEMP/review.md"
+            else
+              echo "**Manual review needed.** [Automated review failed]($GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID)."
+            fi
+          } > "$RUNNER_TEMP/comment.md"
+          if [[ -n "$id" ]]; then
+            gh api --silent -X PATCH "$comments/$id" -F body=@"$RUNNER_TEMP/comment.md"
+          else
+            gh api --silent -X POST "$thread" -F body=@"$RUNNER_TEMP/comment.md"
+          fi
