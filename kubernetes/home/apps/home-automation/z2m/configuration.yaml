@@ -8,6 +8,12 @@ advanced:
   log_output:
     - console
   network_key: '!secrets network_key'
+  homeassistant_legacy_entity_attributes: false
+  homeassistant_legacy_triggers: false
+  legacy_api: false
+  legacy_availability_payload: false
+device_options:
+  legacy: false
 devices: devices.yaml
 homeassistant: true
 mqtt:
@@ -17,11 +23,10 @@ mqtt:
   password: '!secrets mqtt_password'
 ota:
   disable_automatic_update_check: true
-permit_join: false
 serial:
+  adapter: zstack
+  baudrate: 115200
   port: tcp://zigstargw.iot.${DOMAIN_LOCAL}:6638
 frontend:
   port: 8080
   url: https://z2m.kubi.${DOMAIN_LOCAL}
-experimental:
-  new_api: true
