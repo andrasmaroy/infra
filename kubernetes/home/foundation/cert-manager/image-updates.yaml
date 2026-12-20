@@ -16,8 +16,6 @@ metadata:
 spec:
   imageRepositoryRef:
     name: cert-manager-chart
-  filterTags:
-    pattern: '^v\d+\.\d+\.\d+$'
   policy:
     semver:
       range: '*'
