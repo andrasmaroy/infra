@@ -24,6 +24,7 @@ spec:
           securityContext:
             fsGroup: 508
             fsGroupChangePolicy: OnRootMismatch
+          terminationGracePeriodSeconds: 60
         containers:
           main:
             nameOverride: omada
