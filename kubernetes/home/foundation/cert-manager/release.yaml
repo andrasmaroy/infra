@@ -14,7 +14,7 @@ spec:
         kind: HelmRepository
         name: jetstack
         namespace: cert-manager
-      version: 1.22.0 # {"$imagepolicy": "flux-system:cert-manager-chart:tag"}
+      version: v1.22.0 # {"$imagepolicy": "flux-system:cert-manager-chart:tag"}
   values:
     crds:
       enabled: true
