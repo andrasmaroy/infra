@@ -29,7 +29,7 @@ spec:
         containers:
           main:
             env:
-              OTR_CAPATH: /etc/ssl/certs/
+              OTR_CAFILE: /etc/ssl/certs/ca-certificates.crt
               OTR_LUASCRIPT: /config/hook.lua
               OTR_HOST: "mqtt.${DOMAIN_LOCAL}"
               OTR_PORT: 8883
