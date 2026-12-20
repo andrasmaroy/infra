@@ -38,7 +38,7 @@ spec:
               TZ: ${TZ}
             image:
               repository: docker.io/linuxserver/jackett
-              tag: "0.25.221"  # {"$imagepolicy": "flux-system:jackett:tag"}
+              tag: "0.25.188" # {"$imagepolicy": "flux-system:jackett:tag"}
               pullPolicy: IfNotPresent
             nameOverride: jackett
             ports:
@@ -82,7 +82,6 @@ spec:
               runAsGroup: 997
               runAsNonRoot: true
               runAsUser: 912
-
     ingress:
       main:
         annotations:
@@ -100,7 +99,6 @@ spec:
                   identifier: main
         labels:
           probe: enabled
-
     persistence:
       config:
         enabled: true
@@ -111,7 +109,6 @@ spec:
       tmp:
         enabled: true
         type: emptyDir
-
     service:
       main:
         controller: main
