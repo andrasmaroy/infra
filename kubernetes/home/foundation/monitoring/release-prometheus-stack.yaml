@@ -425,7 +425,7 @@ spec:
           probe: enabled
       prometheusSpec:
         image:
-          tag: v3.4.1  # {"$imagepolicy": "flux-system:prometheus:tag"}
+          tag: v3.17.0  # {"$imagepolicy": "flux-system:prometheus:tag"}
         externalUrl: https://prometheus.kubi.${DOMAIN_LOCAL}
         podMonitorSelectorNilUsesHelmValues: false
         retention: 7d
