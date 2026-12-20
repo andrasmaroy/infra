@@ -171,7 +171,7 @@ spec:
           probe: enabled
       alertmanagerSpec:
         image:
-          tag: v0.28.1  # {"$imagepolicy": "flux-system:alertmanager:tag"}
+          tag: v0.35.1  # {"$imagepolicy": "flux-system:alertmanager:tag"}
         automountServiceAccountToken: false
         externalUrl: https://alertmanager.kubi.${DOMAIN_LOCAL}
         resources:
