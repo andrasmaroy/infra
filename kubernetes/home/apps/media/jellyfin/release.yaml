@@ -36,7 +36,7 @@ spec:
               TZ: ${TZ}
             image:
               repository: docker.io/jellyfin/jellyfin
-              tag: "12.4"  # {"$imagepolicy": "flux-system:jellyfin:tag"}
+              tag: "12.4.20261026-211555"  # {"$imagepolicy": "flux-system:jellyfin:tag"}
               pullPolicy: IfNotPresent
             nameOverride: jellyfin
             ports:
