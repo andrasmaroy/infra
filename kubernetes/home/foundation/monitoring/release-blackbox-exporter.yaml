@@ -18,14 +18,14 @@ spec:
         kind: HelmRepository
         name: prometheus-community
         namespace: monitoring
-      version: 8.4.0  # {"$imagepolicy": "flux-system:prometheus-blackbox-exporter:tag"}
+      version: 12.2.0  # {"$imagepolicy": "flux-system:prometheus-blackbox-exporter:tag"}
   values:
     config:
       modules:
         http_2xx:
           http:
             headers:
-              User-Agent: "Prometheus/Blackbox-exporter:0.24.0"
+              User-Agent: "Prometheus/Blackbox-exporter:0.30.0"
         dns:
           prober: dns
           dns:
@@ -59,7 +59,6 @@ spec:
         secretName: blackbox-secrets
         readOnly: true
         defaultMode: 420
-    pspEnabled: false
     resources:
       limits:
         memory: 100Mi
