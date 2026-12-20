@@ -1,0 +1,9 @@
+---
+apiVersion: traefik.io/v1alpha1
+kind: ServersTransport
+metadata:
+  name: omada
+  namespace: networking
+spec:
+  # Omada serves a self-signed localhost certificate on its management port.
+  insecureSkipVerify: true

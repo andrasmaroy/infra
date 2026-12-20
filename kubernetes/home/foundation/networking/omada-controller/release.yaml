@@ -46,8 +46,8 @@ spec:
               runAsGroup: 508
               runAsNonRoot: true
             ports:
-              - containerPort: 8088
-                name: http
+              - containerPort: 8043
+                name: https
                 protocol: TCP
               - containerPort: 27001
                 name: app-discovery
@@ -144,11 +144,14 @@ spec:
 
     service:
       main:
+        annotations:
+          traefik.ingress.kubernetes.io/service.serversscheme: https
+          traefik.ingress.kubernetes.io/service.serverstransport: networking-omada@kubernetescrd
         controller: main
         primary: true
         ports:
-          http:
-            port: 8088
+          https:
+            port: 8043
       controller:
         annotations:
           metallb.universe.tf/allow-shared-ip: "metallb-shared-ip"
