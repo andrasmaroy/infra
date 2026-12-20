@@ -23,18 +23,20 @@ spec:
         pod:
           securityContext:
             fsGroup: 65534
+            sysctls:
+              - name: net.ipv4.ping_group_range
+                value: "65534 65534"
           nodeSelector:
             kubernetes.io/hostname: nas
         containers:
           main:
             env:
-              ESPHOME_DASHBOARD_USE_PING: false
               ESPHOME_DASHBOARD_RELATIVE_URL: "/"
               HOME: "/config"
               TZ: ${TZ}
             image:
               repository: docker.io/esphome/esphome
-              tag: "2023.10.5"  # {"$imagepolicy": "flux-system:esphome:tag"}
+              tag: "2026.12.1"  # {"$imagepolicy": "flux-system:esphome:tag"}
               pullPolicy: IfNotPresent
             nameOverride: esphome
             probes:
