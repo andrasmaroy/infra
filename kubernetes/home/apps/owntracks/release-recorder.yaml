@@ -29,7 +29,7 @@ spec:
         containers:
           main:
             env:
-              OTR_CAPATH: /etc/ssl/certs/
+              OTR_CAFILE: /etc/ssl/certs/ca-certificates.crt
               OTR_LUASCRIPT: /config/hook.lua
               OTR_HOST: "mqtt.${DOMAIN_LOCAL}"
               OTR_PORT: 8883
@@ -42,7 +42,7 @@ spec:
                   name: owntracks-recorder
             image:
               repository: docker.io/owntracks/recorder
-              tag: 0.9.6  # {"$imagepolicy": "flux-system:owntracks-recorder:tag"}
+              tag: 1.0.7  # {"$imagepolicy": "flux-system:owntracks-recorder:tag"}
             nameOverride: owntracks-recorder
             probes:
               liveness:
@@ -69,7 +69,7 @@ spec:
                   - ALL
             resources:
               limits:
-                memory: 64Mi
+                memory: 128Mi
               requests:
                 cpu: 1m
                 memory: 45Mi

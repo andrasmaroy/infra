@@ -15,7 +15,7 @@ spec:
         kind: HelmRepository
         name: stevehipwell
         namespace: nexus
-      version: 5.22.0   # {"$imagepolicy": "flux-system:nexus-chart:tag"}
+      version: 5.28.0   # {"$imagepolicy": "flux-system:nexus-chart:tag"}
   values:
     chownDataDir: false
     bashImage:
