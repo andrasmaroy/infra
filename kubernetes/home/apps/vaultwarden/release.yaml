@@ -15,7 +15,7 @@ spec:
         kind: HelmRepository
         name: gissilabs
         namespace: vaultwarden
-      version: 1.4.0
+      version: 1.4.2
   values:
     securityContext:
       allowPrivilegeEscalation: false
