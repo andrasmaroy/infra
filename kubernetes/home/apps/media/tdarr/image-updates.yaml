@@ -30,7 +30,7 @@ spec:
     extract: '$major.$minor.$patch'
   policy:
     semver:
-      range: '*'
+      range: '<3.0.0'
 ---
 apiVersion: image.toolkit.fluxcd.io/v1beta1
 kind: ImagePolicy
