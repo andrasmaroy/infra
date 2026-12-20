@@ -65,9 +65,9 @@ spec:
                   periodSeconds: 5
             resources:
               limits:
-                memory: 256Mi
+                memory: 384Mi
               requests:
-                memory: 180Mi
+                memory: 256Mi
                 cpu: 5m
             securityContext:
               allowPrivilegeEscalation: false
