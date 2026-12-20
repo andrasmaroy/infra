@@ -1,4 +1,3 @@
----
 apiVersion: helm.toolkit.fluxcd.io/v2beta1
 kind: HelmRelease
 metadata:
@@ -14,7 +13,7 @@ spec:
         kind: HelmRepository
         name: bjw-s
         namespace: flux-system
-      version: 3.7.3  # {"$imagepolicy": "flux-system:app-template:tag"}
+      version: 3.7.3 # {"$imagepolicy": "flux-system:app-template:tag"}
   values:
     defaultPodOptions:
       automountServiceAccountToken: false
@@ -43,7 +42,7 @@ spec:
             image:
               pullPolicy: IfNotPresent
               repository: ghcr.io/haveagitgat/tdarr
-              tag: 2.15.01  # {"$imagepolicy": "flux-system:tdarr:tag"}
+              tag: 3.14.00 # {"$imagepolicy": "flux-system:tdarr:tag"}
             securityContext:
               allowPrivilegeEscalation: false
               capabilities:
@@ -81,7 +80,7 @@ spec:
         enabled: true
         type: statefulset
         replicas: 1
-        revisionHistoryLimit: 10  # Kubernetes default, v3 would otherwise render 3
+        revisionHistoryLimit: 10 # Kubernetes default, v3 would otherwise render 3
         rollingUpdate:
           partition: 0
         statefulset:
@@ -130,7 +129,6 @@ spec:
                   - ALL
               readOnlyRootFilesystem: false
               runAsGroup: 997
-
     ingress:
       main:
         annotations:
@@ -148,7 +146,6 @@ spec:
                   identifier: main
         labels:
           probe: enabled
-
     persistence:
       config:
         enabled: true
@@ -171,7 +168,6 @@ spec:
         path: /tank/Media/Shows
         server: nas
         type: nfs
-
     service:
       main:
         controller: main
