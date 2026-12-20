@@ -33,7 +33,7 @@ spec:
             image:
               pullPolicy: IfNotPresent
               repository: docker.io/mbentley/omada-controller
-              tag: "5.13"  # {"$imagepolicy": "flux-system:omada:tag"}
+              tag: "5.15.24.19"  # {"$imagepolicy": "flux-system:omada:tag"}
             securityContext:
               allowPrivilegeEscalation: false
               capabilities:
