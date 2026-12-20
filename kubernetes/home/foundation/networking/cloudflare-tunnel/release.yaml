@@ -20,7 +20,7 @@ spec:
     podLabels:
       network-policy: webpublic
     image:
-      tag: "2026.10.7"  # {"$imagepolicy": "flux-system:cloudflare-tunnel:tag"}
+      tag: "2026.12.2"  # {"$imagepolicy": "flux-system:cloudflare-tunnel:tag"}
     cloudflare:
       tunnelName: ${SITE}
       secretName: cloudflare-tunnel-credentials
