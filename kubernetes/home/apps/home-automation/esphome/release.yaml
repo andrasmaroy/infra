@@ -14,7 +14,7 @@ spec:
         kind: HelmRepository
         name: bjw-s
         namespace: flux-system
-      version: 3.7.3  # {"$imagepolicy": "flux-system:app-template:tag"}
+      version: 3.7.3 # {"$imagepolicy": "flux-system:app-template:tag"}
   values:
     defaultPodOptions:
       automountServiceAccountToken: false
@@ -36,7 +36,7 @@ spec:
               TZ: ${TZ}
             image:
               repository: docker.io/esphome/esphome
-              tag: "2026.12.1"  # {"$imagepolicy": "flux-system:esphome:tag"}
+              tag: "2026.12.2" # {"$imagepolicy": "flux-system:esphome:tag"}
               pullPolicy: IfNotPresent
             nameOverride: esphome
             probes:
@@ -67,7 +67,6 @@ spec:
                 memory: 1Gi
               requests:
                 cpu: 100m
-
     ingress:
       main:
         annotations:
@@ -85,7 +84,6 @@ spec:
                   identifier: main
         labels:
           probe: enabled
-
     persistence:
       tmp:
         enabled: true
@@ -107,7 +105,6 @@ spec:
             subPath: secrets.yaml
         name: esphome
         type: secret
-
     service:
       main:
         controller: main
