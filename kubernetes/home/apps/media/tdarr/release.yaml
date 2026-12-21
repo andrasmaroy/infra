@@ -109,9 +109,9 @@ spec:
                   fieldRef:
                     fieldPath: metadata.name
             image:
-              pullPolicy: IfNotPresent
+              pullPolicy: Always
               repository: ghcr.io/andrasmaroy/tdarr_node
-              tag: 2.15.01@sha256:e228f1e267a2cf135dae6f5ba0f84d5fe6fd80382026dcefaffdc225d27cf3b4  # {"$imagepolicy": "flux-system:tdarr-node:tag"}
+              tag: 2.15.01  # {"$imagepolicy": "flux-system:tdarr-node:tag"}
             resources:
               limits:
                 gpu.intel.com/i915: 1
