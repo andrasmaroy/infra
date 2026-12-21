@@ -13,7 +13,7 @@ spec:
         kind: HelmRepository
         name: bjw-s
         namespace: flux-system
-      version: 3.7.3  # {"$imagepolicy": "flux-system:app-template:tag"}
+      version: 3.7.3 # {"$imagepolicy": "flux-system:app-template:tag"}
   values:
     defaultPodOptions:
       automountServiceAccountToken: false
@@ -35,7 +35,7 @@ spec:
               TZ: ${TZ}
             image:
               repository: docker.io/spritsail/radarr
-              tag: "7.0.3.10918"  # {"$imagepolicy": "flux-system:radarr:tag"}
+              tag: "7.1.2.11103" # {"$imagepolicy": "flux-system:radarr:tag"}
               pullPolicy: IfNotPresent
             nameOverride: radarr
             ports:
@@ -78,7 +78,6 @@ spec:
                   - SETUID
                   - SETGID
               readOnlyRootFilesystem: true
-
     ingress:
       main:
         annotations:
@@ -96,7 +95,6 @@ spec:
                   identifier: main
         labels:
           probe: enabled
-
     persistence:
       config:
         enabled: true
@@ -120,7 +118,6 @@ spec:
       tmp:
         enabled: true
         type: emptyDir
-
     service:
       main:
         controller: main
