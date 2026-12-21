@@ -337,10 +337,10 @@ spec:
           probe: enabled
       resources:
         requests:
-          cpu: 50m
-          memory: 128Mi
-        limits:
+          cpu: 100m
           memory: 150Mi
+        limits:
+          memory: 192Mi
       sidecar:
         dashboards:
           extraMounts:
