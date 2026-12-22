@@ -35,7 +35,7 @@ spec:
               TZ: ${TZ}
             image:
               repository: docker.io/spritsail/radarr
-              tag: "7.0.3.10918"  # {"$imagepolicy": "flux-system:radarr:tag"}
+              tag: "7.1.2.11103"  # {"$imagepolicy": "flux-system:radarr:tag"}
               pullPolicy: IfNotPresent
             nameOverride: radarr
             ports:
