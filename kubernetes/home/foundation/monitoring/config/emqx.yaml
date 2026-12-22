@@ -1,0 +1,116 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: emqx
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/component: monitoring
+    app.kubernetes.io/name: emqx
+    app.kubernetes.io/part-of: emqx
+    release: prom
+spec:
+  podMetricsEndpoints:
+    - interval: 30s
+      path: /api/v5/prometheus/stats
+      port: dashboard
+      relabelings:
+        - action: replace
+          replacement: emqx5
+          targetLabel: cluster
+        - action: replace
+          replacement: emqx
+          targetLabel: from
+        - action: replace
+          sourceLabels: ['pod']
+          targetLabel: instance
+  selector:
+    matchLabels:
+      apps.emqx.io/instance: emqx
+      apps.emqx.io/managed-by: emqx-operator
+  namespaceSelector:
+    matchNames:
+      - emqx-operator-system
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: emqx-exporter
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/component: monitoring
+    app.kubernetes.io/name: emqx-exporter
+    app.kubernetes.io/part-of: emqx
+    release: prom
+spec:
+  selector:
+    matchLabels:
+      app: emqx-exporter
+  endpoints:
+    - port: metrics
+      interval: 30s
+      path: /metrics
+      relabelings:
+        - action: replace
+          replacement: emqx5
+          targetLabel: cluster
+        - action: replace
+          replacement: exporter
+          targetLabel: from
+        - action: replace
+          sourceLabels: ['pod']
+          regex: '(.*)-.*-.*'
+          replacement: $1
+          targetLabel: instance
+        - action: labeldrop
+          regex: 'pod'
+  namespaceSelector:
+    matchNames:
+      - emqx-operator-system
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: emqx
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/component: monitoring
+    app.kubernetes.io/name: emqx
+    app.kubernetes.io/part-of: emqx
+    release: prom
+spec:
+  groups:
+    - name: emqx
+      rules:
+        - alert: EMQXTargetDown
+          annotations:
+            description: "EMQX metrics target {{ $labels.instance }} (from={{ $labels.from }}) has been down for more than 5 minutes."
+            summary: "EMQX monitoring target is down ({{ $labels.instance }})"
+          expr: up{cluster="emqx5", from=~"emqx|exporter"} == 0
+          for: 5m
+          labels:
+            severity: critical
+        - alert: EMQXClusterUnhealthy
+          annotations:
+            description: "EMQX cluster {{ $labels.cluster }} has been reporting an unhealthy status ({{ $value }}) for more than 5 minutes."
+            summary: "EMQX cluster is unhealthy"
+          expr: emqx_cluster_status{cluster="emqx5"} != 2
+          for: 5m
+          labels:
+            severity: critical
+        - alert: EMQXNoActiveConnections
+          annotations:
+            description: "EMQX cluster {{ $labels.cluster }} has had 0 active MQTT connections for more than 10 minutes."
+            summary: "EMQX has no active MQTT connections"
+          expr: sum(emqx_connections_count{cluster="emqx5"}) == 0
+          for: 10m
+          labels:
+            severity: warning
+        - alert: EMQXMessagesDropped
+          annotations:
+            description: "EMQX cluster {{ $labels.cluster }} is dropping MQTT messages ({{ $value }}/s over the last 5 minutes)."
+            summary: "EMQX is dropping MQTT messages"
+          expr: sum(rate(emqx_messages_dropped{cluster="emqx5"}[5m])) > 0
+          for: 5m
+          labels:
+            severity: warning

@@ -4,4 +4,5 @@ kind: Kustomization
 resources:
   - zfs-exporter.yaml
   - cert-manager.yaml
+  - emqx.yaml
   - traefik.yaml

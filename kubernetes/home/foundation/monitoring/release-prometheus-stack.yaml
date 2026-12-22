@@ -306,6 +306,9 @@ spec:
             gnetId: 20417
             revision: 1
             datasource: Prometheus
+          emqx-overview:
+            url: https://raw.githubusercontent.com/emqx/emqx-exporter/0.2.11/grafana-dashboard/template/emqx-5/overview.json
+            datasource: Prometheus
           kubernetes-rightsizing:
             url: https://raw.githubusercontent.com/andrasmaroy/infra/main/kubernetes/home/foundation/monitoring/dashboards/kubernetes-rightsizing.json
             datasource: Prometheus

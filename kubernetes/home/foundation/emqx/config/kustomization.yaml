@@ -4,6 +4,7 @@ kind: Kustomization
 resources:
   - certificate.yaml
   - cluster.yaml
+  - monitoring.yaml
   - serviceaccount.yaml
 
 secretGenerator:
