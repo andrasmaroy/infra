@@ -38,7 +38,7 @@ spec:
               TZ: ${TZ}
             image:
               repository: docker.io/linuxserver/jackett
-              tag: "0.25.188" # {"$imagepolicy": "flux-system:jackett:tag"}
+              tag: "0.25.257" # {"$imagepolicy": "flux-system:jackett:tag"}
               pullPolicy: IfNotPresent
             nameOverride: jackett
             ports:
