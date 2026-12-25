@@ -80,7 +80,7 @@ spec:
               memory: 16Mi
       containers:
         - name: exporter
-          image: docker.io/emqx/emqx-exporter:0.2.11 # {"$imagepolicy": "flux-system:emqx-exporter:tag"}
+          image: docker.io/emqx/emqx-exporter:0.2.11 # {"$imagepolicy": "flux-system:emqx-exporter"}
           imagePullPolicy: IfNotPresent
           args:
             - --config.file=/etc/emqx-exporter/config.yaml
