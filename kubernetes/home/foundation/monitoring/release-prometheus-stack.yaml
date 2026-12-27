@@ -460,7 +460,7 @@ spec:
         externalUrl: https://prometheus.kubi.${DOMAIN_LOCAL}
         podMonitorSelectorNilUsesHelmValues: false
         retention: 7d
-        retentionSize: 5GB
+        retentionSize: 8GB
         nodeSelector:
           kubernetes.io/hostname: nas
           kubernetes.io/arch: amd64
