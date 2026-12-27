@@ -364,6 +364,20 @@ spec:
           limits:
             memory: 150Mi
 
+    kubeControllerManager:
+      serviceMonitor:
+        metricRelabelings:
+          - action: drop
+            sourceLabels: [__name__]
+            regex: (apiserver|etcd|aggregator)_.*|rest_client_(request|rate_limiter)_duration_seconds_.*
+
+    kubeProxy:
+      serviceMonitor:
+        metricRelabelings:
+          - action: drop
+            sourceLabels: [__name__]
+            regex: (apiserver|etcd|aggregator)_.*|rest_client_(request|rate_limiter)_duration_seconds_.*
+
     kubeScheduler:
       service:
         port: 10259
@@ -371,6 +385,20 @@ spec:
       serviceMonitor:
         https: true
         insecureSkipVerify: true
+        metricRelabelings:
+          - action: drop
+            sourceLabels: [__name__]
+            regex: (apiserver|etcd|aggregator)_.*|rest_client_(request|rate_limiter)_duration_seconds_.*
+
+    kubelet:
+      serviceMonitor:
+        metricRelabelings:
+          - action: drop
+            sourceLabels: [__name__, le]
+            regex: (csi_operations|storage_operation_duration)_seconds_bucket;(0.25|2.5|15|25|120|600)(\.0)?
+          - action: drop
+            sourceLabels: [__name__]
+            regex: (apiserver|etcd|aggregator)_.*|rest_client_(request|rate_limiter)_duration_seconds_.*
 
     kube-state-metrics:
       containerSecurityContext:
