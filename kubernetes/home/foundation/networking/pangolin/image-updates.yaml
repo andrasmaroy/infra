@@ -1,0 +1,21 @@
+---
+apiVersion: image.toolkit.fluxcd.io/v1beta1
+kind: ImageRepository
+metadata:
+  name: newt
+  namespace: flux-system
+spec:
+  image: docker.io/fosrl/newt
+  interval: 24h0m0s
+---
+apiVersion: image.toolkit.fluxcd.io/v1beta1
+kind: ImagePolicy
+metadata:
+  name: newt
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: newt
+  policy:
+    semver:
+      range: '*'

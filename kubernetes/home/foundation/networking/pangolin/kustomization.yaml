@@ -1,0 +1,21 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - release.yaml
+  - networkpolicy-home-site.yaml
+  - image-updates.yaml
+  - alerts.yaml
+
+secretGenerator:
+  - name: pangolin-home-site
+    namespace: networking
+    envs:
+      - home-site.sops.env
+
+generatorOptions:
+  annotations:
+    kustomize.toolkit.fluxcd.io/substitute: disabled
+
+configurations:
+  - kustomizeconfig.yaml

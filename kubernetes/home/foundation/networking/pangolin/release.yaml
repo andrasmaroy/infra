@@ -1,0 +1,108 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2beta1
+kind: HelmRelease
+metadata:
+  name: pangolin-home-site
+  namespace: networking
+spec:
+  interval: 1m0s
+  chart:
+    spec:
+      chart: app-template
+      reconcileStrategy: ChartVersion
+      sourceRef:
+        kind: HelmRepository
+        name: bjw-s
+        namespace: flux-system
+      version: 3.7.3  # {"$imagepolicy": "flux-system:app-template:tag"}
+  values:
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        fsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+    controllers:
+      main:
+        replicas: 1
+        strategy: RollingUpdate
+        pod:
+          labels:
+            app.kubernetes.io/part-of: pangolin
+            pangolin.site: home-k3s
+        containers:
+          main:
+            nameOverride: pangolin-home-site
+            image:
+              repository: docker.io/fosrl/newt
+              tag: "1.22.1" # {"$imagepolicy": "flux-system:newt:tag"}
+              pullPolicy: IfNotPresent
+            env:
+              PANGOLIN_ENDPOINT: "https://app.pangolin.net"
+              LOG_LEVEL: "INFO"
+              MTU: "1280"
+              DISABLE_CLIENTS: "true"
+              DISABLE_SSH: "true"
+              NEWT_METRICS_PROMETHEUS_ENABLED: "true"
+              NEWT_ADMIN_ADDR: ":2112"
+              NEWT_METRICS_OTLP_ENABLED: "false"
+              NEWT_PPROF_ENABLED: "false"
+              HEALTH_FILE: "/tmp/healthy"
+            envFrom:
+              - secretRef:
+                  name: pangolin-home-site
+            ports:
+              - containerPort: 2112
+                name: metrics
+                protocol: TCP
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: metrics
+                  initialDelaySeconds: 15
+                  periodSeconds: 20
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthz
+                    port: metrics
+                  initialDelaySeconds: 5
+                  periodSeconds: 10
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              runAsNonRoot: true
+              runAsUser: 65534
+              runAsGroup: 65534
+              capabilities:
+                drop:
+                  - ALL
+            resources:
+              requests:
+                cpu: 50m
+                memory: 64Mi
+              limits:
+                memory: 256Mi
+    persistence:
+      tmp:
+        enabled: true
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
+    service:
+      main:
+        controller: main
+        primary: true
+        ports:
+          metrics:
+            port: 2112
+            protocol: TCP
