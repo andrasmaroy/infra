@@ -9,12 +9,6 @@ resource "cloudflare_zone" "main" {
   }
 }
 
-resource "cloudflare_zero_trust_tunnel_cloudflared" "home-k3s" {
-  account_id = data.cloudflare_account.main.id
-  config_src = "cloudflare"
-  name       = local.secrets.sites[0]
-}
-
 data "cloudflare_dns_record" "sites" {
   for_each = nonsensitive(toset(local.secrets.sites))
 
