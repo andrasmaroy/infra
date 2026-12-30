@@ -3,6 +3,7 @@ flux2 = "2.0"
 helm = "3"
 helm-diff = "3"
 kubectl = "1.22.6"
+opentofu = "1.13.13"
 sops = "3"
 
 [env]
