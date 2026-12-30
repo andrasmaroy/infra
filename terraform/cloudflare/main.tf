@@ -54,10 +54,13 @@ resource "cloudflare_dns_record" "github_pages_cv" {
   }
 }
 
-resource "cloudflare_dns_record" "otr" {
-  content = "${cloudflare_zero_trust_tunnel_cloudflared.home-k3s.id}.cfargotunnel.com"
-  name    = "otr.${local.secrets.domain}"
-  proxied = true
+resource "cloudflare_dns_record" "pangolin_resources" {
+  for_each = local.pangolin_records
+
+  content = "${each.value}.cname.pangolin-ns.net"
+  name    = "${each.key}.${local.secrets.domain}"
+  comment = "Pangolin record"
+  proxied = false
   ttl     = 1
   type    = "CNAME"
   zone_id = cloudflare_zone.main.id
@@ -66,34 +69,13 @@ resource "cloudflare_dns_record" "otr" {
   }
 }
 
-resource "cloudflare_dns_record" "photos" {
-  content = "${cloudflare_zero_trust_tunnel_cloudflared.home-k3s.id}.cfargotunnel.com"
-  name    = "photos.${local.secrets.domain}"
-  proxied = true
-  ttl     = 1
-  type    = "CNAME"
-  zone_id = cloudflare_zone.main.id
-  settings = {
-    flatten_cname = false
-  }
-}
+resource "cloudflare_dns_record" "pangolin_acme" {
+  for_each = local.pangolin_records
 
-resource "cloudflare_dns_record" "vault" {
-  content = "${cloudflare_zero_trust_tunnel_cloudflared.home-k3s.id}.cfargotunnel.com"
-  name    = "vault.${local.secrets.domain}"
-  proxied = true
-  ttl     = 1
-  type    = "CNAME"
-  zone_id = cloudflare_zone.main.id
-  settings = {
-    flatten_cname = false
-  }
-}
-
-resource "cloudflare_dns_record" "play" {
-  content = "${data.cloudflare_dns_record.sites["${local.secrets.sites[0]}"].name}"
-  name    = "play.${local.secrets.domain}"
-  proxied = true
+  content = "_acme-challenge.${each.value}.cname.pangolin-ns.net"
+  name    = "_acme-challenge.${each.key}.${local.secrets.domain}"
+  comment = "Pangolin ACME challenge"
+  proxied = false
   ttl     = 1
   type    = "CNAME"
   zone_id = cloudflare_zone.main.id
